@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>딴지골프당 (DDANZI GOLF CLUB) — 골프는 더디다, 그러나 진보한다</title>
+
+  <!-- Pretendard Variable Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F4F5F0',
+            surface: '#FFFFFF',
+            deepgreen: '#0B2E22',
+            deepgreenCard: '#103A2B',
+            deepgreenBorder: '#1A4E3B',
+            lime: '#D4F542',
+            gold: '#C8A96A',
+            ink: '#111613',
+            muted: '#5D6962',
+            line: '#DCE0D8',
+          },
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- SheetJS (XLSX / XLS / CSV Parser) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #F4F5F0;
+      color: #111613;
+    }
+
+    body {
+      background-color: #F4F5F0;
+      color: #111613;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky glass navigation */
+    .nav-glass {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background-color: rgba(11, 46, 34, 0.25);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.3s ease;
+    }
+    .nav-glass.scrolled {
+      background-color: rgba(244, 245, 240, 0.9);
+      border-bottom: 1px solid #DCE0D8;
+      color: #111613;
+    }
+    .nav-glass.scrolled .nav-link,
+    .nav-glass.scrolled .nav-logo,
+    .nav-glass.scrolled #mobileMenuBtn {
+      color: #111613;
+    }
+    .nav-glass.scrolled #mobileMenuBtn {
+      border-color: rgba(17, 22, 19, 0.2);
+    }
+
+    /* Pill Badges */
+    .pill-lime {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #D4F542;
+      color: #0B2E22;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 6px 13px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+    .pill-lime::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background-color: #0B2E22;
+    }
+
+    .pill-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: rgba(200, 169, 106, 0.18);
+      color: #C8A96A;
+      border: 1px solid rgba(200, 169, 106, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 9999px;
+    }
+
+    /* Accordion smooth transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .accordion-item.active .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-icon {
+      transition: transform 0.3s ease;
+    }
+    .accordion-item.active .accordion-icon {
+      transform: rotate(45deg);
+    }
+
+    /* Hero Carousel */
+    .carousel-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+    }
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-height: 88vh;
+    }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Watermark */
+    .watermark-text {
+      font-size: clamp(4.5rem, 20vw, 19rem);
+      font-weight: 900;
+      letter-spacing: -0.055em;
+      line-height: 0.85;
+      color: #E3E7DF;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* Toast Message Box */
+    #toastBox {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- =========================================================
+       TOP GLOBAL NAVIGATION
+  ========================================================== -->
+  <header id="navbar" class="nav-glass fixed top-0 left-0 right-0 z-50 text-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" class="nav-logo flex items-center gap-2 font-black text-xl sm:text-2xl tracking-tight">
+        <span>DDANZI<span class="text-lime">.</span></span>
+        <span class="hidden sm:inline-block text-xs font-semibold opacity-80 border-l border-current pl-2">딴지골프당</span>
+      </a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-medium">
+        <a href="#hero" class="nav-link hover:opacity-70 transition-opacity">홈</a>
+        <a href="#tournaments-info" class="nav-link hover:opacity-70 transition-opacity">대회안내</a>
+        <a href="#hall-of-fame" class="nav-link hover:opacity-70 transition-opacity">명예의 전당</a>
+        <a href="#records" class="nav-link hover:opacity-70 transition-opacity">기록실</a>
+        <a href="#club-magazine" class="nav-link hover:opacity-70 transition-opacity">맛집·잡학</a>
+        <button type="button" onclick="scrollToUpload()" class="bg-lime text-deepgreen px-4 py-2 rounded-full text-xs font-extrabold tracking-wide hover:brightness-95 transition-all">
+          엑셀/CSV 업로드
+        </button>
+      </nav>
+
+      <!-- Mobile Hamburger -->
+      <button id="mobileMenuBtn" type="button" class="md:hidden p-2 rounded-full border border-white/25 hover:bg-white/10 transition-colors" aria-label="메뉴 열기">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden bg-deepgreen text-white px-6 pb-6 pt-2 border-b border-deepgreenBorder">
+      <div class="flex flex-col gap-3 text-base font-medium">
+        <a href="#hero" class="mobile-nav-link py-2 border-b border-deepgreenBorder/60">홈</a>
+        <a href="#tournaments-info" class="mobile-nav-link py-2 border-b border-deepgreenBorder/60">대회안내</a>
+        <a href="#hall-of-fame" class="mobile-nav-link py-2 border-b border-deepgreenBorder/60">명예의 전당</a>
+        <a href="#records" class="mobile-nav-link py-2 border-b border-deepgreenBorder/60">기록실</a>
+        <a href="#club-magazine" class="mobile-nav-link py-2 border-b border-deepgreenBorder/60">맛집·잡학</a>
+        <button type="button" onclick="scrollToUpload(); document.getElementById('mobileMenu').classList.add('hidden');" class="mt-2 bg-lime text-deepgreen py-3 rounded-full text-sm font-extrabold">
+          엑셀/CSV 업로드 바로가기
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1층: HERO CAROUSEL (좌우 스와이프 + PC 화살표 + 인디케이터)
+  ========================================================== -->
+  <section id="hero" class="relative w-full overflow-hidden bg-deepgreen">
+    <div id="carouselViewport" class="relative w-full overflow-hidden touch-pan-y">
+      <div id="carouselTrack" class="carousel-track">
+
+        <!-- Slide 1: 슬로건 + 제9회 미남미녀대회 D-Day -->
+        <div class="carousel-slide relative flex flex-col justify-end text-white bg-deepgreen">
+          <img
+            src="https://images.unsplash.com/photo-1587174486073-ae5e5cff23aa?auto=format&fit=crop&w=2000&q=80"
+            alt="딴지골프당 페어웨이"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-60"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-deepgreen/60 via-deepgreen/30 to-deepgreen/95"></div>
+
+          <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-28 pb-20 sm:pb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div class="max-w-3xl">
+              <div class="pill-lime mb-5">NEXT REGULAR · 제9회 미남미녀대회</div>
+              <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.08] break-keep">
+                골프는 더디다,<br />
+                그러나 진보한다.
+              </h1>
+              <p class="text-white/80 text-sm sm:text-lg mt-5 max-w-xl leading-relaxed break-keep">
+                2027년 3월 20일 (토) · 여주 스카이밸리 CC · 24명 선착순.<br />
+                딴지골프당 회원들을 위한 공식 기록·커뮤니티 포털입니다.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="bg-deepgreenCard/90 backdrop-blur-md border border-deepgreenBorder rounded-2xl px-5 py-3.5 text-center">
+                <div class="text-[11px] font-bold text-gold tracking-wider">D-DAY</div>
+                <div id="heroDday" class="text-2xl sm:text-3xl font-black text-lime">D-80</div>
+              </div>
+              <a href="#records" class="inline-flex items-center gap-2 bg-lime text-deepgreen px-6 py-4 rounded-full text-sm font-extrabold hover:brightness-95 transition-all">
+                역대 기록 보기 →
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: 명예의 전당 하이라이트 -->
+        <div class="carousel-slide relative flex flex-col justify-end text-white bg-deepgreen">
+          <img
+            src="https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=2000&q=80"
+            alt="명예의 전당"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-50"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-deepgreen/65 via-deepgreen/45 to-deepgreen"></div>
+
+          <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-28 pb-20 sm:pb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div class="max-w-3xl">
+              <div class="pill-gold mb-5">HALL OF FAME · 1~8회 누적 집계</div>
+              <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.1] break-keep">
+                전설이 된<br />
+                딴지골프당의 챔피언들.
+              </h2>
+              <p class="text-white/80 text-sm sm:text-lg mt-5 max-w-xl leading-relaxed">
+                최다 우승자와 역대 최저타, 롱기스트, 그리고 유쾌한 흑역사까지.<br />
+                데이터가 쌓일수록 실시간으로 순위가 바뀝니다.
+              </p>
+            </div>
+            <div id="heroHofSummary" class="flex flex-wrap gap-3">
+              <!-- JS로 자동 채워짐 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: 월간 골프존 스크린 & 이벤트대회 -->
+        <div class="carousel-slide relative flex flex-col justify-end text-white bg-deepgreen">
+          <img
+            src="https://images.unsplash.com/photo-1592919505780-303950717480?auto=format&fit=crop&w=2000&q=80"
+            alt="스크린 및 이벤트 대회"
+            class="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+            onerror="this.style.display='none'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-deepgreen/60 via-deepgreen/40 to-deepgreen"></div>
+
+          <div class="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 pt-28 pb-20 sm:pb-24 flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <div class="max-w-3xl">
+              <div class="pill-lime mb-5">SCREEN &amp; SPECIAL MATCH</div>
+              <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.1] break-keep">
+                문이과전, 남북대전,<br />
+                그리고 매월 스크린대회.
+              </h2>
+              <p class="text-white/80 text-sm sm:text-lg mt-5 max-w-xl leading-relaxed">
+                매달 골프존 전용 방에서 열리는 시즌 랭킹전과
+                팀의 자존심이 걸린 딴지골프당 특집 이벤트 대회를 확인하세요.
+              </p>
+            </div>
+            <a href="#tournaments-info" class="self-start md:self-end inline-flex items-center gap-2 bg-white text-deepgreen px-6 py-4 rounded-full text-sm font-extrabold hover:bg-lime transition-colors">
+              대회 안내 보기 →
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Carousel Left/Right Arrows (Desktop/Tablet) -->
+    <button type="button" id="carouselPrev" class="hidden sm:flex absolute left-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/15 hover:bg-lime hover:text-deepgreen text-white backdrop-blur-md border border-white/25 items-center justify-center transition-all" aria-label="이전 슬라이드">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+    </button>
+    <button type="button" id="carouselNext" class="hidden sm:flex absolute right-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/15 hover:bg-lime hover:text-deepgreen text-white backdrop-blur-md border border-white/25 items-center justify-center transition-all" aria-label="다음 슬라이드">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+    </button>
+
+    <!-- Carousel Indicator Dots -->
+    <div id="carouselDots" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+      <button type="button" data-slide="0" class="dot-btn h-2 rounded-full transition-all bg-lime w-8" aria-label="슬라이드 1"></button>
+      <button type="button" data-slide="1" class="dot-btn h-2 rounded-full transition-all bg-white/40 w-2" aria-label="슬라이드 2"></button>
+      <button type="button" data-slide="2" class="dot-btn h-2 rounded-full transition-all bg-white/40 w-2" aria-label="슬라이드 3"></button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2층: 클럽 철학 & 스폰서 (도움 주신 분들)
+  ========================================================== -->
+  <section class="py-20 sm:py-28 px-5 sm:px-8 max-w-6xl mx-auto text-center">
+    <div class="pill-lime mb-7">THE CLUB</div>
+    <h2 class="text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.35] text-ink max-w-4xl mx-auto break-keep">
+      스코어보다 유쾌한 동반자, <span class="text-deepgreen font-extrabold">기억에 남는 라운딩</span>,<br class="hidden sm:block" />
+      <span class="text-muted">그리고 한 걸음씩 진보하는 즐거움을 나눕니다.</span>
+    </h2>
+
+    <!-- Dynamic KPI Summary -->
+    <div id="clubStatsRow" class="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto">
+      <!-- JS로 자동 계산 -->
+    </div>
+
+    <!-- Sponsors / Partners -->
+    <div class="mt-16 pt-12 border-t border-line">
+      <div class="text-xs font-extrabold tracking-widest text-muted uppercase mb-6">
+        SPONSORS &amp; PARTNERS · 도움 주신 분들
+      </div>
+      <div id="sponsorsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- JS로 SPONSORS 배열 렌더링 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3층: 주요 대회 안내 (아코디언 구조)
+  ========================================================== -->
+  <section id="tournaments-info" class="py-16 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12 items-start">
+      <div class="lg:col-span-4">
+        <div class="pill-lime">HOW WE PLAY</div>
+      </div>
+      <div class="lg:col-span-8">
+        <h2 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.18] text-ink break-keep">
+          연 4회 미남미녀대회부터<br />
+          스크린·특집 이벤트까지.
+        </h2>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs font-bold text-muted pb-3 border-b border-line">
+      <span>TOURNAMENT SERIES</span>
+      <span>DDANZI GOLF CLUB</span>
+    </div>
+
+    <div id="tournamentAccordion" class="divide-y divide-line border-b border-line">
+      <!-- JS로 렌더링 -->
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4층: 명예의 전당 (딥 그린 다크 섹션 · 부문별 Top 3)
+  ========================================================== -->
+  <section id="hall-of-fame" class="bg-deepgreen text-white py-20 sm:py-28 px-5 sm:px-8 mt-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 border-b border-deepgreenBorder">
+        <div>
+          <div class="pill-gold mb-4">HALL OF FAME · AUTO AGGREGATED</div>
+          <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1]">
+            명예의 전당<br />
+            <span class="text-lime">부문별 TOP 3</span>
+          </h2>
+        </div>
+        <p class="text-white/75 text-sm max-w-sm leading-relaxed break-keep">
+          1~8회(및 업로드된 신규 대회) 데이터를 실시간으로 집계합니다.
+          <strong class="text-lime">회원 닉네임을 클릭</strong>하면 개인별 전체 스코어와 수상 이력을 확인할 수 있습니다.
+        </p>
+      </div>
+
+      <!-- Top 3 Cards Grid -->
+      <div id="hallOfFameGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
+        <!-- JS로 자동 계산 및 렌더링 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5층: 대회 결과 & 기록실 (엑셀/CSV 업로드 + 회차별 24명 테이블)
+  ========================================================== -->
+  <section id="records" class="py-20 sm:py-28 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+      <div>
+        <div class="pill-lime mb-4">RECORDS &amp; ARCHIVE</div>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink">
+          대회 결과 &amp; 기록실
+        </h2>
+        <p class="text-sm text-muted mt-3 break-keep">
+          닉네임을 클릭하면 해당 회원의 누적 통계와 전 회차 스코어 기록표가 열립니다.
+        </p>
+      </div>
+
+      <!-- Excel/CSV Upload & Sample Download -->
+      <div id="uploadPanel" class="flex flex-wrap items-center gap-3">
+        <button type="button" onclick="downloadTemplateCSV()" class="px-5 py-3 rounded-full text-xs font-bold border border-line bg-white text-ink hover:border-deepgreen transition-all">
+          양식 CSV 다운로드
+        </button>
+        <label class="cursor-pointer inline-flex items-center gap-2 bg-deepgreen text-lime px-5 py-3 rounded-full text-xs font-extrabold hover:brightness-110 transition-all shadow-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"></path>
+          </svg>
+          엑셀/CSV 업로드
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Tournament Selector Tabs (1회~N회 가로 스크롤) -->
+    <div id="tournamentTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
+      <!-- JS로 생성 -->
+    </div>
+
+    <!-- Selected Tournament Header Card -->
+    <div id="selectedTournamentMeta" class="bg-surface border border-line rounded-3xl p-6 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <!-- JS로 생성 -->
+    </div>
+
+    <!-- 24 Players Table -->
+    <div class="bg-surface border border-line rounded-3xl overflow-hidden shadow-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-canvas/80 border-b border-line text-xs font-extrabold text-muted uppercase tracking-wider">
+              <th class="py-4 px-5">순위</th>
+              <th class="py-4 px-5">닉네임 (클릭)</th>
+              <th class="py-4 px-4 text-right">스트로크</th>
+              <th class="py-4 px-4 text-right">신페리오</th>
+              <th class="py-4 px-4 text-center">버디</th>
+              <th class="py-4 px-4 text-center">롱기스트</th>
+              <th class="py-4 px-4 text-center">니어리스트</th>
+              <th class="py-4 px-5">비고 / 수상</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-line text-sm">
+            <!-- JS로 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6층: 매거진(골프잡학사전) & 골프당 맛집 지도
+  ========================================================== -->
+  <section id="club-magazine" class="py-16 sm:py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+      <div>
+        <div class="pill-lime mb-4">FOOD &amp; TRIVIA</div>
+        <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink">
+          맛집 지도 &amp; 골프잡학사전
+        </h2>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="inline-flex items-center gap-1.5 bg-white border border-line p-1.5 rounded-full self-start sm:self-end">
+        <button type="button" id="magTabFood" onclick="switchMagTab('food')" class="px-5 py-2 rounded-full text-xs font-extrabold bg-deepgreen text-lime transition-all">
+          골프당 맛집 지도
+        </button>
+        <button type="button" id="magTabTrivia" onclick="switchMagTab('trivia')" class="px-5 py-2 rounded-full text-xs font-extrabold text-muted hover:text-ink transition-all">
+          골프잡학사전
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Chips -->
+    <div id="magFilterChips" class="flex flex-wrap items-center gap-2 mb-8"></div>
+
+    <!-- Content Area -->
+    <div id="magContentArea"></div>
+  </section>
+
+  <!-- =========================================================
+       7층: FOOTER (사이트맵 + 대형 DDANZI. 워터마크)
+  ========================================================== -->
+  <footer class="bg-canvas pt-20 pb-10 px-5 sm:px-8 border-t border-line overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-10 pb-12 border-b border-line">
+        <div>
+          <div class="text-2xl font-black text-deepgreen tracking-tight mb-2">DDANZI<span class="text-gold">.</span></div>
+          <p class="text-sm text-muted max-w-md leading-relaxed">
+            골프는 더디다, 그러나 진보한다.<br />
+            함께 치고, 웃고, 기록하는 딴지골프당 공식 아카이브 포털.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-x-7 gap-y-3 text-sm font-semibold text-muted">
+          <a href="#hero" class="hover:text-deepgreen transition-colors">홈</a>
+          <a href="#tournaments-info" class="hover:text-deepgreen transition-colors">대회안내</a>
+          <a href="#hall-of-fame" class="hover:text-deepgreen transition-colors">명예의 전당</a>
+          <a href="#records" class="hover:text-deepgreen transition-colors">기록실</a>
+          <a href="#club-magazine" class="hover:text-deepgreen transition-colors">맛집·잡학</a>
+        </div>
+      </div>
+
+      <div class="py-6 text-center overflow-hidden">
+        <div class="watermark-text">DDANZI.</div>
+      </div>
+
+      <div class="pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted font-medium">
+        <span>© 2026–2027 딴지골프당 (DDANZI GOLF CLUB). All rights reserved.</span>
+        <span>Built as a Single-File Interactive Portal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL: 회원 개인별 전체 스코어 기록
+  ========================================================== -->
+  <div id="playerModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4" onclick="closePlayerModal()">
+    <div class="bg-surface text-ink rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative" onclick="event.stopPropagation()">
+      <button type="button" onclick="closePlayerModal()" class="absolute top-5 right-5 w-10 h-10 rounded-full bg-canvas hover:bg-deepgreen hover:text-lime flex items-center justify-center transition-colors" aria-label="닫기">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <div id="playerModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] hidden opacity-0 translate-y-4 bg-deepgreen text-lime px-6 py-3 rounded-full text-xs sm:text-sm font-bold shadow-2xl border border-deepgreenBorder"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT: 데이터 생성 · 집계 · 업로드 · 인터랙션
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // 1. 스폰서 / 도움 주신 분들 데이터 (여기만 수정하면 자동 반영)
+    // =========================================================
+    const SPONSORS = [
+      { name: "그린하우스 골프", role: "시상품 협찬", tag: "GEAR", url: "https://example.com" },
+      { name: "여주 천서리식당", role: "뒷풀이 지원", tag: "DINING", url: "https://example.com" },
+      { name: "스크린존 분당점", role: "월간대회 후원", tag: "SCREEN", url: "https://example.com" },
+      { name: "딴지크루 디자인", role: "포털 제작 지원", tag: "CREW", url: "https://example.com" }
+    ];
+
+    // =========================================================
+    // 2. 대회 안내 아코디언 데이터
+    // =========================================================
+    const TOURNAMENT_INFO = [
+      {
+        no: "01",
+        title: "딴지골프당 미남미녀대회",
+        subtitle: "연 4회 공식 정기대회",
+        desc: "봄·여름·가을·겨울 분기별로 열리는 공식 정모입니다. 24명 6개 조가 출전하며 스트로크, 신페리오, 롱기스트, 니어리스트, 다버디 및 유쾌한 특별상을 시상합니다.",
+        meta: "차기 일정: 2027.03.20 · 여주 스카이밸리 CC"
+      },
+      {
+        no: "02",
+        title: "월간 골프존 스크린대회",
+        subtitle: "매월 1회 시즌 랭킹전",
+        desc: "매달 골프존에서 딴지골프당 전용 방을 개설해 진행합니다. 참가만 해도 연간 누적 포인트가 적립되며, 매월 베스트 스코어와 다승왕을 집계합니다.",
+        meta: "2026 시즌 누적 12회 진행 완료"
+      },
+      {
+        no: "03",
+        title: "테마 이벤트대회",
+        subtitle: "문이과전 · 남북대전 · 진짜 사나이",
+        desc: "정규 대회와 다른 특별 룰로 승부하는 팀전 대항전입니다. 역대 문이과전은 [문과 3승 : 이과 4승], 남북대전은 [남부 2승 : 북부 2승]으로 치열한 기록을 이어가고 있습니다.",
+        meta: "차기 이벤트: 제8회 문이과전 예정"
+      }
+    ];
+
+    // =========================================================
+    // 3. 맛집 지도 & 골프잡학사전 데이터
+    // =========================================================
+    const RESTAURANTS = [
+      { name: "외할머니집", region: "경기 남부", timing: "아침", course: "곤지암 로제비앙CC", menu: "소머리국밥 · 순대국", recommender: "동네북써비", rating: "4.8" },
+      { name: "천서리 막국수", region: "경기 남부", timing: "점심", course: "여주 스카이밸리CC", menu: "비빔막국수 · 수육", recommender: "eureka", rating: "4.7" },
+      { name: "한우명가 정육식당", region: "강원", timing: "뒤풀이", course: "홍천 비발디파크CC", menu: "한우 모둠 · 된장찌개", recommender: "공룡서방", rating: "4.9" },
+      { name: "충청 해장국 본점", region: "충청", timing: "아침", course: "음성 젠스필드CC", menu: "선지해장국 · 황태국", recommender: "장대포", rating: "4.6" },
+      { name: "남양주 장어촌", region: "경기 북부", timing: "뒤풀이", course: "포천 베어크리크CC", menu: "민물장어 소금구이", recommender: "준식", rating: "4.8" },
+      { name: "산마루 두부전골", region: "경기 북부", timing: "점심", course: "가평 크리스탈밸리CC", menu: "손두부 버섯전골", recommender: "janny", rating: "4.7" }
+    ];
+
+    const TRIVIA = [
+      { category: "알쏭달쏭 골프룰", q: "카트 도로에 공이 멈췄을 때 벌타 없이 구제받는 기준은?", a: "무벌타 구제 가능!", detail: "카트 도로는 '움직일 수 없는 장해물'로 분류됩니다. 홀과 가깝지 않은 가장 가까운 구제 지점(니얼리스트 포인트)을 정하고, 그곳에서 1클럽 길이 이내에 드롭하면 벌타 없이 플레이할 수 있습니다." },
+      { category: "골프 기원·어원", q: "왜 골프 코스는 18홀로 구성되어 있을까요?", a: "1764년 세인트앤드류스 개보수에서 유래", detail: "원래 올드코스는 22홀이었으나 짧은 홀을 합쳐 18홀로 조정했습니다. 이후 이것이 전 세계 골프 코스의 표준이 되었습니다." },
+      { category: "잘난척 시리즈", q: "컨시드(OK)는 정식 골프 규칙에 있는 룰일까요?", a: "스트로크 플레이에는 없음 (매치 플레이만 허용)", detail: "친선 경기나 정모에서는 진행 속도를 위해 OK를 주지만, 정식 스트로크 규칙은 반드시 홀아웃해야 합니다. 다만 문이과전 같은 매치 플레이에서는 상대의 다음 퍼트를 OK로 인정할 수 있습니다." },
+      { category: "알쏭달쏭 골프룰", q: "티샷한 공이 나무를 맞고 내 골프백에 들어갔다. 벌타는?", a: "2019년 개정 룰부터 '무벌타'!", detail: "우연히 본인이나 자신의 장비에 공이 맞은 경우 벌타 없이 공이 멈춘 그 자리에서 그대로 다음 샷을 이어가면 됩니다." }
+    ];
+
+    // =========================================================
+    // 4. 1~8회 가상 대회 데이터 생성 (24명 참가 / 핵심 15명 고정)
+    // =========================================================
+    const CORE_MEMBERS = [
+      "동네북써비", "eureka", "공룡서방", "인샬라", "봄날스톰",
+      "장대포", "무싱크", "잡부반장", "janny", "준식",
+      "칼라반", "찬형파", "에소프레소", "자유만세", "하늘바람"
+    ];
+    const SUB_MEMBERS = [
+      "버디헌터", "파세이브", "드라이버킴", "퍼터장인", "해저드킹",
+      "슬라이스박", "훅쟁이", "굿샷이", "라운딩조아", "양파농부",
+      "백돌이탈출", "오비맨", "그린적중", "샌드세이브", "티샷의신",
+      "골프초보", "싱글꿈나무", "버디폭격"
+    ];
+
+    const COURSES = [
+      "남여주 GC", "여주 스카이밸리 CC", "곤지암 로제비앙 CC", "이천 블랙스톤 GC",
+      "홍천 비발디파크 CC", "포천 베어크리크 CC", "가평 크리스탈밸리 CC", "음성 젠스필드 CC"
+    ];
+    const DATES = [
+      "2024-03-16", "2024-06-22", "2024-09-21", "2024-11-16",
+      "2025-03-15", "2025-06-21", "2025-09-20", "2026-10-18"
+    ];
+
+    // 결정론적 난수 생성기 (새로고침해도 일관된 데이터 유지)
+    function seededRandom(seed) {
+      let x = Math.sin(seed++) * 10000;
+      return x - Math.floor(x);
+    }
+
+    function generateInitialTournaments() {
+      const list = [];
+      for (let i = 1; i <= 8; i++) {
+        // 서브 멤버 9명 선택 (회차별로 회전)
+        const subPool = [];
+        for (let s = 0; s < 9; s++) {
+          subPool.push(SUB_MEMBERS[(i * 3 + s * 2) % SUB_MEMBERS.length]);
+        }
+        const roster = [...CORE_MEMBERS, ...subPool];
+
+        // 각 선수 기록 생성
+        const players = roster.map((name, idx) => {
+          const seed = i * 100 + idx * 13;
+          const r1 = seededRandom(seed);
+          const r2 = seededRandom(seed + 1);
+          const r3 = seededRandom(seed + 2);
+          const r4 = seededRandom(seed + 3);
+
+          // 핵심 고수 그룹 약간 더 낮은 타수 부여
+          const baseSkill = idx < 4 ? 83 : idx < 10 ? 88 : 93;
+          const stroke = Math.round(baseSkill + (r1 * 14 - 4));
+          const shinPerio = Number((70 + r2 * 8.5).toFixed(1));
+          const birdies = stroke <= 84 ? Math.floor(r3 * 3) + 1 : Math.floor(r3 * 2);
+          const longest = Math.round(195 + r4 * 68); // m
+          const nearest = Number((0.4 + seededRandom(seed + 5) * 6.5).toFixed(1)); // m
+          const ob = Math.floor(seededRandom(seed + 7) * 5);
+          const yangpa = stroke >= 95 ? Math.floor(seededRandom(seed + 9) * 3) + 1 : Math.floor(seededRandom(seed + 9) * 2);
+
+          return {
+            nickname: name,
+            stroke,
+            shinPerio,
+            birdies,
+            longest,
+            nearest,
+            ob,
+            yangpa,
+            note: ""
+          };
+        });
+
+        // 순위 정렬 (스트로크 오름차순)
+        players.sort((a, b) => a.stroke - b.stroke);
+        players.forEach((p, idx) => {
+          p.rank = idx + 1;
+        });
+
+        // 롱기스트 / 니어리스트 / 우승 비고 자동 태깅
+        const longestWinner = [...players].sort((a, b) => b.longest - a.longest)[0];
+        const nearestWinner = [...players].sort((a, b) => a.nearest - b.nearest)[0];
+        const birdieWinner = [...players].sort((a, b) => b.birdies - a.birdies)[0];
+
+        players[0].note = "우승 🏆";
+        if (longestWinner) longestWinner.note = (longestWinner.note ? longestWinner.note + " · " : "") + "롱기스트";
+        if (nearestWinner) nearestWinner.note = (nearestWinner.note ? nearestWinner.note + " · " : "") + "니어리스트";
+        if (birdieWinner && birdieWinner.birdies >= 2) birdieWinner.note = (birdieWinner.note ? birdieWinner.note + " · " : "") + "다버디";
+
+        list.push({
+          id: i,
+          title: `제${i}회 미남미녀대회`,
+          date: DATES[i - 1],
+          course: COURSES[i - 1],
+          players
+        });
+      }
+      return list;
+    }
+
+    let tournaments = generateInitialTournaments();
+    let selectedTournamentId = tournaments.length; // 최신 회차 기본 선택
+    let currentMagTab = "food";
+    let currentMagFilter = "전체";
+
+    // =========================================================
+    // 5. 실시간 통계 집계 엔진 (명예의 전당 Top 3 & KPI)
+    // =========================================================
+    function computePlayerStats() {
+      const statsMap = {};
+      tournaments.forEach(t => {
+        const longestMax = Math.max(...t.players.map(p => p.longest));
+        const nearestMin = Math.min(...t.players.map(p => p.nearest));
+
+        t.players.forEach(p => {
+          if (!statsMap[p.nickname]) {
+            statsMap[p.nickname] = {
+              nickname: p.nickname,
+              appearances: 0,
+              wins: 0,
+              totalStroke: 0,
+              bestStroke: 999,
+              bestLongest: 0,
+              bestNearest: 999,
+              totalBirdies: 0,
+              longestWins: 0,
+              nearestWins: 0,
+              totalObYangpa: 0,
+              history: []
+            };
+          }
+          const st = statsMap[p.nickname];
+          st.appearances += 1;
+          if (p.rank === 1) st.wins += 1;
+          st.totalStroke += p.stroke;
+          if (p.stroke < st.bestStroke) st.bestStroke = p.stroke;
+          if (p.longest > st.bestLongest) st.bestLongest = p.longest;
+          if (p.nearest < st.bestNearest) st.bestNearest = p.nearest;
+          st.totalBirdies += p.birdies;
+          if (p.longest === longestMax) st.longestWins += 1;
+          if (p.nearest === nearestMin) st.nearestWins += 1;
+          st.totalObYangpa += (p.ob || 0) + (p.yangpa || 0);
+
+          st.history.push({
+            tournamentId: t.id,
+            title: t.title,
+            date: t.date,
+            course: t.course,
+            rank: p.rank,
+            stroke: p.stroke,
+            shinPerio: p.shinPerio,
+            birdies: p.birdies,
+            longest: p.longest,
+            nearest: p.nearest,
+            note: p.note
+          });
+        });
+      });
+
+      return Object.values(statsMap).map(st => ({
+        ...st,
+        avgStroke: Number((st.totalStroke / st.appearances).toFixed(1))
+      }));
+    }
+
+    // =========================================================
+    // 6. 렌더링 함수들
+    // =========================================================
+    function renderKPIs() {
+      const allStats = computePlayerStats();
+      const totalRounds = tournaments.length;
+      const totalEntries = tournaments.reduce((acc, t) => acc + t.players.length, 0);
+      const totalStrokes = tournaments.reduce((acc, t) => acc + t.players.reduce((s, p) => s + p.stroke, 0), 0);
+      const avgAll = (totalStrokes / totalEntries).toFixed(1);
+
+      document.getElementById("clubStatsRow").innerHTML = `
+        <div class="bg-surface border border-line rounded-3xl py-6 px-4">
+          <div class="text-3xl sm:text-4xl font-black text-deepgreen">${totalRounds}<span class="text-sm font-bold text-muted ml-1">회</span></div>
+          <div class="text-xs text-muted mt-1 font-semibold">누적 공식 대회</div>
+        </div>
+        <div class="bg-surface border border-line rounded-3xl py-6 px-4">
+          <div class="text-3xl sm:text-4xl font-black text-deepgreen">${allStats.length}<span class="text-sm font-bold text-muted ml-1">명</span></div>
+          <div class="text-xs text-muted mt-1 font-semibold">참가 회원 수</div>
+        </div>
+        <div class="bg-surface border border-line rounded-3xl py-6 px-4">
+          <div class="text-3xl sm:text-4xl font-black text-deepgreen">${totalEntries}<span class="text-sm font-bold text-muted ml-1">회</span></div>
+          <div class="text-xs text-muted mt-1 font-semibold">누적 라운딩</div>
+        </div>
+        <div class="bg-surface border border-line rounded-3xl py-6 px-4">
+          <div class="text-3xl sm:text-4xl font-black text-deepgreen">${avgAll}<span class="text-sm font-bold text-muted ml-1">타</span></div>
+          <div class="text-xs text-muted mt-1 font-semibold">전체 평균 타수</div>
+        </div>
+      `;
+    }
+
+    function renderSponsors() {
+      document.getElementById("sponsorsGrid").innerHTML = SPONSORS.map(sp => `
+        <a href="${sp.url}" target="_blank" rel="noopener noreferrer"
+           class="group bg-surface border border-line hover:border-deepgreen rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all hover:-translate-y-0.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-canvas text-[10px] font-extrabold tracking-widest text-deepgreen">${sp.tag}</span>
+          <div class="font-extrabold text-sm sm:text-base text-ink group-hover:text-deepgreen transition-colors">${sp.name}</div>
+          <div class="text-xs text-muted">${sp.role} ↗</div>
+        </a>
+      `).join("");
+    }
+
+    function renderAccordion() {
+      document.getElementById("tournamentAccordion").innerHTML = TOURNAMENT_INFO.map((item, idx) => `
+        <div class="accordion-item ${idx === 0 ? "active" : ""}">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full py-7 flex items-center justify-between gap-4 text-left group">
+            <div class="flex items-baseline gap-4 sm:gap-8">
+              <span class="text-sm font-black text-deepgreen">${item.no}</span>
+              <div>
+                <span class="text-xl sm:text-2xl font-bold tracking-tight text-ink group-hover:text-deepgreen transition-colors">${item.title}</span>
+                <span class="hidden sm:inline-block ml-3 text-xs font-semibold text-muted">${item.subtitle}</span>
+              </div>
+            </div>
+            <span class="accordion-icon w-9 h-9 rounded-full border border-line flex items-center justify-center text-lg font-light shrink-0 group-hover:border-deepgreen">+</span>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <div class="pb-8 sm:pl-14 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <p class="text-sm sm:text-base text-muted max-w-2xl leading-relaxed break-keep">${item.desc}</p>
+                <span class="self-start md:self-center shrink-0 inline-flex items-center gap-2 bg-white border border-line px-4 py-2 rounded-full text-xs font-bold text-deepgreen">
+                  <span class="w-1.5 h-1.5 rounded-full bg-lime border border-deepgreen"></span>
+                  ${item.meta}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleAccordion(btn) {
+      const item = btn.closest(".accordion-item");
+      const wasActive = item.classList.contains("active");
+      document.querySelectorAll("#tournamentAccordion .accordion-item").forEach(el => el.classList.remove("active"));
+      if (!wasActive) item.classList.add("active");
+    }
+
+    function renderHallOfFame() {
+      const stats = computePlayerStats();
+      const categories = [
+        {
+          title: "다승왕",
+          badge: "WINS",
+          items: [...stats].sort((a, b) => b.wins - a.wins || a.avgStroke - b.avgStroke).slice(0, 3),
+          format: s => `${s.wins}회 우승`
+        },
+        {
+          title: "최저타 (베스트)",
+          badge: "BEST SCORE",
+          items: [...stats].sort((a, b) => a.bestStroke - b.bestStroke).slice(0, 3),
+          format: s => `${s.bestStroke}타`
+        },
+        {
+          title: "평균 타수 (3회+)",
+          badge: "AVG SCORE",
+          items: [...stats].filter(s => s.appearances >= 3).sort((a, b) => a.avgStroke - b.avgStroke).slice(0, 3),
+          format: s => `${s.avgStroke}타`
+        },
+        {
+          title: "롱기스트",
+          badge: "LONGEST",
+          items: [...stats].sort((a, b) => b.bestLongest - a.bestLongest).slice(0, 3),
+          format: s => `${s.bestLongest}m`
+        },
+        {
+          title: "니어리스트",
+          badge: "NEAREST",
+          items: [...stats].sort((a, b) => a.bestNearest - b.bestNearest).slice(0, 3),
+          format: s => `${s.bestNearest}m`
+        },
+        {
+          title: "다버디",
+          badge: "BIRDIES",
+          items: [...stats].sort((a, b) => b.totalBirdies - a.totalBirdies).slice(0, 3),
+          format: s => `${s.totalBirdies}개`
+        },
+        {
+          title: "최다 참가",
+          badge: "ATTENDANCE",
+          items: [...stats].sort((a, b) => b.appearances - a.appearances || a.avgStroke - b.avgStroke).slice(0, 3),
+          format: s => `${s.appearances}회 참가`
+        },
+        {
+          title: "유쾌한 흑역사",
+          badge: "OB + 양파",
+          items: [...stats].sort((a, b) => b.totalObYangpa - a.totalObYangpa).slice(0, 3),
+          format: s => `${s.totalObYangpa}회`
+        }
+      ];
+
+      // Hero Slide 2 요약 배지 업데이트
+      const topWin = categories[0].items[0];
+      const topBest = categories[1].items[0];
+      document.getElementById("heroHofSummary").innerHTML = `
+        <button type="button" onclick="openPlayerModal('${topWin.nickname}')" class="bg-deepgreenCard/90 border border-deepgreenBorder rounded-2xl px-5 py-4 text-left hover:border-lime transition-colors">
+          <div class="text-[11px] font-bold text-gold">다승 1위</div>
+          <div class="text-xl font-black text-lime mt-0.5">${topWin.nickname}</div>
+          <div class="text-xs text-white/75">${topWin.wins}회 우승</div>
+        </button>
+        <button type="button" onclick="openPlayerModal('${topBest.nickname}')" class="bg-deepgreenCard/90 border border-deepgreenBorder rounded-2xl px-5 py-4 text-left hover:border-lime transition-colors">
+          <div class="text-[11px] font-bold text-gold">최저타 1위</div>
+          <div class="text-xl font-black text-white mt-0.5">${topBest.nickname}</div>
+          <div class="text-xs text-lime">${topBest.bestStroke}타</div>
+        </button>
+      `;
+
+      // 명예의 전당 Top 3 카드 (Top 1 크게 강조)
+      document.getElementById("hallOfFameGrid").innerHTML = categories.map(cat => {
+        const [first, second, third] = cat.items;
+        return `
+          <div class="bg-deepgreenCard border border-deepgreenBorder rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <h3 class="text-sm font-bold text-white/90">${cat.title}</h3>
+                <span class="text-[10px] font-extrabold tracking-widest text-gold bg-gold/10 border border-gold/30 px-2 py-0.5 rounded-full">${cat.badge}</span>
+              </div>
+
+              <!-- TOP 1 (크고 굵게 강조) -->
+              ${first ? `
+                <button type="button" onclick="openPlayerModal('${first.nickname}')" class="w-full text-left group pb-5 mb-4 border-b border-deepgreenBorder">
+                  <div class="flex items-center gap-2 text-xs font-black text-lime mb-1">
+                    <span>🥇</span><span>TOP 1</span>
+                  </div>
+                  <div class="text-2xl sm:text-3xl font-black text-white group-hover:text-lime transition-colors tracking-tight truncate">
+                    ${first.nickname}
+                  </div>
+                  <div class="text-lg font-extrabold text-lime mt-1">${cat.format(first)}</div>
+                </button>
+              ` : ""}
+            </div>
+
+            <!-- TOP 2 & TOP 3 -->
+            <div class="space-y-2.5 text-sm">
+              ${second ? `
+                <button type="button" onclick="openPlayerModal('${second.nickname}')" class="w-full flex items-center justify-between gap-2 hover:text-lime transition-colors">
+                  <span class="flex items-center gap-2 truncate"><span class="text-xs">🥈</span><span class="font-semibold">${second.nickname}</span></span>
+                  <span class="text-xs font-bold text-white/80 shrink-0">${cat.format(second)}</span>
+                </button>
+              ` : ""}
+              ${third ? `
+                <button type="button" onclick="openPlayerModal('${third.nickname}')" class="w-full flex items-center justify-between gap-2 hover:text-lime transition-colors">
+                  <span class="flex items-center gap-2 truncate"><span class="text-xs">🥉</span><span class="font-semibold">${third.nickname}</span></span>
+                  <span class="text-xs font-bold text-white/80 shrink-0">${cat.format(third)}</span>
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTournamentTabsAndTable() {
+      const tabsEl = document.getElementById("tournamentTabs");
+      tabsEl.innerHTML = tournaments.map(t => {
+        const active = t.id === selectedTournamentId;
+        return `
+          <button type="button" onclick="selectTournament(${t.id})"
+            class="shrink-0 px-5 py-2.5 rounded-full text-xs font-extrabold transition-all border ${
+              active
+                ? "bg-deepgreen text-lime border-deepgreen shadow-sm"
+                : "bg-white text-muted border-line hover:border-deepgreen hover:text-ink"
+            }">
+            제${t.id}회
+          </button>
+        `;
+      }).join("");
+
+      const current = tournaments.find(t => t.id === selectedTournamentId) || tournaments[tournaments.length - 1];
+      const avgScore = (current.players.reduce((s, p) => s + p.stroke, 0) / current.players.length).toFixed(1);
+
+      document.getElementById("selectedTournamentMeta").innerHTML = `
+        <div>
+          <div class="text-xs font-extrabold text-deepgreen tracking-wider uppercase mb-1">${current.date} · ${current.course}</div>
+          <h3 class="text-2xl font-black text-ink">${current.title}</h3>
+        </div>
+        <div class="flex items-center gap-4 text-center">
+          <div class="bg-canvas px-4 py-2 rounded-2xl">
+            <div class="text-[11px] font-bold text-muted">참가 인원</div>
+            <div class="text-lg font-black text-deepgreen">${current.players.length}명</div>
+          </div>
+          <div class="bg-canvas px-4 py-2 rounded-2xl">
+            <div class="text-[11px] font-bold text-muted">대회 평균</div>
+            <div class="text-lg font-black text-deepgreen">${avgScore}타</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("recordsTableBody").innerHTML = current.players.map(p => `
+        <tr class="hover:bg-canvas/70 transition-colors">
+          <td class="py-3.5 px-5 font-extrabold ${p.rank <= 3 ? "text-deepgreen" : "text-muted"}">${p.rank}</td>
+          <td class="py-3.5 px-5">
+            <button type="button" onclick="openPlayerModal('${p.nickname}')" class="font-bold text-ink hover:text-deepgreen underline decoration-line hover:decoration-deepgreen underline-offset-4 transition-colors">
+              ${p.nickname}
+            </button>
+          </td>
+          <td class="py-3.5 px-4 text-right font-black text-deepgreen">${p.stroke}타</td>
+          <td class="py-3.5 px-4 text-right font-medium text-muted">${p.shinPerio.toFixed(1)}</td>
+          <td class="py-3.5 px-4 text-center font-semibold">${p.birdies}</td>
+          <td class="py-3.5 px-4 text-center text-muted">${p.longest}m</td>
+          <td class="py-3.5 px-4 text-center text-muted">${p.nearest}m</td>
+          <td class="py-3.5 px-5">
+            ${p.note ? `<span class="inline-block bg-lime/40 text-deepgreen text-xs font-bold px-2.5 py-1 rounded-full">${p.note}</span>` : `<span class="text-xs text-muted/60">-</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function selectTournament(id) {
+      selectedTournamentId = id;
+      renderTournamentTabsAndTable();
+    }
+
+    // =========================================================
+    // 7. 회원 개인별 스코어 모달
+    // =========================================================
+    function openPlayerModal(nickname) {
+      const stats = computePlayerStats().find(s => s.nickname === nickname);
+      if (!stats) return;
+
+      document.getElementById("playerModalBody").innerHTML = `
+        <div class="pill-lime mb-3">PLAYER PROFILE</div>
+        <h3 class="text-3xl font-black text-deepgreen tracking-tight">${stats.nickname}</h3>
+        <p class="text-xs text-muted mt-1 mb-6">딴지골프당 공식 대회 개인 누적 기록</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+          <div class="bg-canvas rounded-2xl p-4 text-center">
+            <div class="text-[11px] font-bold text-muted">참가 횟수</div>
+            <div class="text-xl font-black text-deepgreen mt-0.5">${stats.appearances}회</div>
+          </div>
+          <div class="bg-canvas rounded-2xl p-4 text-center">
+            <div class="text-[11px] font-bold text-muted">우승 횟수</div>
+            <div class="text-xl font-black text-deepgreen mt-0.5">${stats.wins}회</div>
+          </div>
+          <div class="bg-canvas rounded-2xl p-4 text-center">
+            <div class="text-[11px] font-bold text-muted">평균 타수</div>
+            <div class="text-xl font-black text-deepgreen mt-0.5">${stats.avgStroke}타</div>
+          </div>
+          <div class="bg-canvas rounded-2xl p-4 text-center">
+            <div class="text-[11px] font-bold text-muted">최저타</div>
+            <div class="text-xl font-black text-deepgreen mt-0.5">${stats.bestStroke}타</div>
+          </div>
+        </div>
+
+        <h4 class="text-sm font-extrabold text-ink mb-3">회차별 전체 스코어</h4>
+        <div class="overflow-x-auto border border-line rounded-2xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[500px]">
+            <thead>
+              <tr class="bg-canvas border-b border-line text-muted font-bold">
+                <th class="py-3 px-4">대회</th>
+                <th class="py-3 px-3 text-center">순위</th>
+                <th class="py-3 px-3 text-right">타수</th>
+                <th class="py-3 px-3 text-right">신페리오</th>
+                <th class="py-3 px-3 text-center">버디</th>
+                <th class="py-3 px-4">수상/비고</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              ${stats.history.map(h => `
+                <tr>
+                  <td class="py-3 px-4 font-bold text-ink">${h.title}<span class="block text-[11px] font-normal text-muted">${h.course}</span></td>
+                  <td class="py-3 px-3 text-center font-bold ${h.rank === 1 ? "text-deepgreen" : "text-muted"}">${h.rank}위</td>
+                  <td class="py-3 px-3 text-right font-black text-deepgreen">${h.stroke}타</td>
+                  <td class="py-3 px-3 text-right text-muted">${h.shinPerio.toFixed(1)}</td>
+                  <td class="py-3 px-3 text-center">${h.birdies}</td>
+                  <td class="py-3 px-4 text-xs text-deepgreen font-semibold">${h.note || "-"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const modal = document.getElementById("playerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closePlayerModal() {
+      const modal = document.getElementById("playerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================
+    // 8. 엑셀 / CSV 업로드 및 양식 다운로드 (SheetJS)
+    // =========================================================
+    function scrollToUpload() {
+      document.getElementById("records").scrollIntoView({ behavior: "smooth" });
+      showToast("기록실 우측 상단의 [엑셀/CSV 업로드] 버튼을 눌러 새 대회를 추가하세요.");
+    }
+
+    function downloadTemplateCSV() {
+      const header = "닉네임,스트로크,신페리오,버디,롱기스트,니어리스트,OB,양파,비고\n";
+      const rows = CORE_MEMBERS.slice(0, 5).map((name, i) =>
+        `${name},${84 + i * 2},${71.5 + i * 0.8},${Math.max(0, 2 - i)},${240 - i * 5},${1.5 + i * 0.7},${i % 2},0,`
+      ).join("\n");
+      const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "딴지골프당_대회결과_양식.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("양식 CSV 파일이 다운로드되었습니다.");
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet);
+
+          if (!json.length) {
+            showToast("파일에 데이터가 없습니다. 양식 CSV를 확인해 주세요.");
+            return;
+          }
+
+          const newPlayers = json.map(row => ({
+            nickname: String(row["닉네임"] || row["nickname"] || "신규회원").trim(),
+            stroke: Number(row["스트로크"] || row["stroke"] || 95),
+            shinPerio: Number(row["신페리오"] || row["shinPerio"] || 73.0),
+            birdies: Number(row["버디"] || row["birdies"] || 0),
+            longest: Number(row["롱기스트"] || row["longest"] || 200),
+            nearest: Number(row["니어리스트"] || row["nearest"] || 5.0),
+            ob: Number(row["OB"] || row["ob"] || 0),
+            yangpa: Number(row["양파"] || row["yangpa"] || 0),
+            note: String(row["비고"] || row["note"] || "")
+          })).sort((a, b) => a.stroke - b.stroke);
+
+          newPlayers.forEach((p, idx) => { p.rank = idx + 1; });
+
+          const nextId = tournaments.length + 1;
+          tournaments.push({
+            id: nextId,
+            title: `제${nextId}회 미남미녀대회 (업로드)`,
+            date: new Date().toISOString().slice(0, 10),
+            course: file.name.replace(/\.(xlsx|xls|csv)$/i, ""),
+            players: newPlayers
+          });
+
+          selectedTournamentId = nextId;
+          renderKPIs();
+          renderHallOfFame();
+          renderTournamentTabsAndTable();
+          showToast(`제${nextId}회 대회 (${newPlayers.length}명)가 추가되고 명예의 전당이 재계산되었습니다!`);
+        } catch (err) {
+          showToast("파일을 읽는 중 오류가 발생했습니다. CSV/XLSX 양식을 확인해 주세요.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================
+    // 9. 맛집 지도 & 골프잡학사전 탭/필터/아코디언
+    // =========================================================
+    function switchMagTab(tab) {
+      currentMagTab = tab;
+      currentMagFilter = "전체";
+      const active = "px-5 py-2 rounded-full text-xs font-extrabold bg-deepgreen text-lime transition-all";
+      const idle = "px-5 py-2 rounded-full text-xs font-extrabold text-muted hover:text-ink transition-all";
+      document.getElementById("magTabFood").className = tab === "food" ? active : idle;
+      document.getElementById("magTabTrivia").className = tab === "trivia" ? active : idle;
+      renderMagSection();
+    }
+
+    function setMagFilter(filter) {
+      currentMagFilter = filter;
+      renderMagSection();
+    }
+
+    function renderMagSection() {
+      const chips = document.getElementById("magFilterChips");
+      const area = document.getElementById("magContentArea");
+
+      if (currentMagTab === "food") {
+        const filters = ["전체", "경기 남부", "경기 북부", "강원", "충청", "아침", "점심", "뒤풀이"];
+        chips.innerHTML = filters.map(f => `
+          <button type="button" onclick="setMagFilter('${f}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              currentMagFilter === f
+                ? "bg-lime text-deepgreen border-deepgreen/20"
+                : "bg-white text-muted border-line hover:border-deepgreen"
+            }">${f}</button>
+        `).join("");
+
+        const list = currentMagFilter === "전체"
+          ? RESTAURANTS
+          : RESTAURANTS.filter(r => r.region === currentMagFilter || r.timing === currentMagFilter);
+
+        area.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${list.map(r => `
+              <div class="bg-surface border border-line rounded-3xl p-6 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-1 rounded-full bg-canvas text-[11px] font-bold text-deepgreen">${r.region} · ${r.timing}</span>
+                    <span class="text-xs font-black text-deepgreen">★ ${r.rating}</span>
+                  </div>
+                  <h3 class="text-xl font-bold text-ink">${r.name}</h3>
+                  <p class="text-xs text-muted mt-1">📍 ${r.course}</p>
+                  <div class="mt-4 bg-canvas rounded-2xl p-4 text-xs font-semibold text-ink">${r.menu}</div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-muted">
+                  <span>추천 회원: <strong class="text-ink">${r.recommender}</strong></span>
+                  <span class="font-bold text-deepgreen">검증 완료</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        const filters = ["전체", ...new Set(TRIVIA.map(t => t.category))];
+        chips.innerHTML = filters.map(f => `
+          <button type="button" onclick="setMagFilter('${f}')"
+            class="px-4 py-1.5 rounded-full text-xs font-bold border transition-all ${
+              currentMagFilter === f
+                ? "bg-lime text-deepgreen border-deepgreen/20"
+                : "bg-white text-muted border-line hover:border-deepgreen"
+            }">${f}</button>
+        `).join("");
+
+        const list = currentMagFilter === "전체"
+          ? TRIVIA
+          : TRIVIA.filter(t => t.category === currentMagFilter);
+
+        area.innerHTML = `
+          <div class="space-y-3">
+            ${list.map(t => `
+              <div class="accordion-item bg-surface border border-line rounded-3xl px-6">
+                <button type="button" onclick="this.closest('.accordion-item').classList.toggle('active')" class="w-full py-5 flex items-center justify-between gap-4 text-left">
+                  <div>
+                    <span class="inline-block text-[10px] font-extrabold text-deepgreen bg-lime px-2.5 py-0.5 rounded-full mb-2">${t.category}</span>
+                    <div class="text-base sm:text-lg font-bold text-ink">Q. ${t.q}</div>
+                  </div>
+                  <span class="accordion-icon w-8 h-8 rounded-full border border-line flex items-center justify-center shrink-0 text-lg font-light">+</span>
+                </button>
+                <div class="accordion-content">
+                  <div class="accordion-inner">
+                    <div class="pb-6 pt-2 border-t border-line">
+                      <div class="text-sm font-black text-deepgreen mb-1">A. ${t.a}</div>
+                      <p class="text-sm text-muted leading-relaxed">${t.detail}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 10. 히어로 캐러셀 & 터치 스와이프
+    // =========================================================
+    let currentSlide = 0;
+    const totalSlides = 3;
+    const track = document.getElementById("carouselTrack");
+    const dots = document.querySelectorAll(".dot-btn");
+
+    function goToSlide(index) {
+      currentSlide = (index + totalSlides) % totalSlides;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = "dot-btn h-2 rounded-full transition-all bg-lime w-8";
+        } else {
+          dot.className = "dot-btn h-2 rounded-full transition-all bg-white/40 w-2";
+        }
+      });
+    }
+
+    document.getElementById("carouselPrev").addEventListener("click", () => goToSlide(currentSlide - 1));
+    document.getElementById("carouselNext").addEventListener("click", () => goToSlide(currentSlide + 1));
+    dots.forEach(dot => dot.addEventListener("click", () => goToSlide(Number(dot.dataset.slide))));
+
+    // Touch swipe
+    let touchStartX = 0;
+    const viewport = document.getElementById("carouselViewport");
+    viewport.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    viewport.addEventListener("touchend", e => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) {
+        goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+      }
+    }, { passive: true });
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        box.classList.remove("opacity-0", "translate-y-4");
+      });
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("opacity-0", "translate-y-4");
+        setTimeout(() => box.classList.add("hidden"), 300);
+      }, 3200);
+    }
+
+    // Navbar scroll & mobile menu
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("navbar");
+      if (window.scrollY > 50) nav.classList.add("scrolled");
+      else nav.classList.remove("scrolled");
+    });
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+    document.querySelectorAll(".mobile-nav-link").forEach(link => {
+      link.addEventListener("click", () => document.getElementById("mobileMenu").classList.add("hidden"));
+    });
+
+    // D-Day Calculation (2027-03-20)
+    function updateDday() {
+      const target = new Date("2027-03-20T00:00:00");
+      const now = new Date();
+      const diffDays = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      document.getElementById("heroDday").textContent = diffDays > 0 ? `D-${diffDays}` : diffDays === 0 ? "D-DAY" : `D+${Math.abs(diffDays)}`;
+    }
+
+    // Initialize App
+    document.addEventListener("DOMContentLoaded", () => {
+      updateDday();
+      renderSponsors();
+      renderAccordion();
+      renderKPIs();
+      renderHallOfFame();
+      renderTournamentTabsAndTable();
+      renderMagSection();
+    });
+  </script>
+</body>
+</html>
